@@ -66,7 +66,7 @@ jobs:
           make -j$(nproc)
           sudo make install
 
-          git clone --depth 1 --recursive https://github.com/KhronosGroup/Vulkan-Headers.git
+          git clone --branch v1.4.369 --recursive https://github.com/KhronosGroup/Vulkan-Headers.git
           cd Vulkan-Headers
           mkdir build
           cd build
@@ -74,7 +74,7 @@ jobs:
           make -j$(nproc)
           sudo make install
 
-          git clone --depth 1 --recursive https://github.com/KhronosGroup/Vulkan-Tools.git
+          git clone --branch v1.4.369 --recursive https://github.com/KhronosGroup/Vulkan-Tools.git
           cd Vulkan-Tools
           mkdir build
           cd build
@@ -82,7 +82,7 @@ jobs:
           make -j$(nproc)
           sudo make install
 
-          git clone --depth 1 --recursive https://github.com/KhronosGroup/Vulkan-Loader.git
+          git clone --branch v1.4.369 --recursive https://github.com/KhronosGroup/Vulkan-Loader.git
           cd Vulkan-Loader
           mkdir build
           cd build
