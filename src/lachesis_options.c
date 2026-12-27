@@ -431,6 +431,24 @@ const char *hwaccel_method_list(char *buf, size_t size) {
     return buf;
 }
 
+static void hwaccel_method_help(void) {
+    enum AVHWDeviceType type = AV_HWDEVICE_TYPE_NONE;
+    int listed = 0;
+
+    printf("Available hwaccel methods:\n");
+    while ((type = av_hwdevice_iterate_types(type)) != AV_HWDEVICE_TYPE_NONE) {
+        const char *name = av_hwdevice_get_type_name(type);
+
+        if (name) {
+            printf("  %s\n", name);
+            listed = 1;
+        }
+    }
+    if (!listed) {
+        printf("  none\n");
+    }
+}
+
 static int hwaccel_off_name(const char *arg) {
     return !strcmp(arg, "no") || !strcmp(arg, "none") || !strcmp(arg, "off") ||
         !strcmp(arg, "0");
@@ -441,6 +459,10 @@ static int opt_hwaccel(void *optctx av_unused, const char *opt av_unused,
     char methods[256];
     int ret;
 
+    if (!strcmp(arg, "help")) {
+        hwaccel_method_help();
+        return AVERROR_EXIT;
+    }
     if (hwaccel_off_name(arg)) {
         av_freep(&hwaccel);
         no_hwaccel = 1;
@@ -845,7 +867,7 @@ const OptionDef options[] = {
     {"tone-mapping", OPT_TYPE_FUNC, OPT_FUNC_ARG, {.func_arg = opt_tone_mapping}, "curve to fit HDR video onto the display (or help)", "curve"},
     {"no-hdr-peak-detect", OPT_TYPE_BOOL, 0, {&no_hdr_peak_detect}, "tone map HDR video from its metadata alone, without measuring each scene"},
     {"video-bg", OPT_TYPE_FUNC, OPT_FUNC_ARG, {.func_arg = opt_video_bg}, "set the video background for transparent content (none, tiles, or a color)", "color"},
-    {"hwaccel", OPT_TYPE_FUNC, OPT_FUNC_ARG, {.func_arg = opt_hwaccel}, "use hardware accelerated decoding with the specified method, or no, or none, or off", "method"},
+    {"hwaccel", OPT_TYPE_FUNC, OPT_FUNC_ARG, {.func_arg = opt_hwaccel}, "use hardware accelerated decoding with the specified method, or no, or none, or off (or help)", "method"},
     {"no-hwaccel", OPT_TYPE_BOOL, 0, {&no_hwaccel}, "disable hardware accelerated decoding (force software)"},
     {"hwaccel-codecs", OPT_TYPE_FUNC, OPT_FUNC_ARG, {.func_arg = opt_hwaccel_codecs}, "a list of codecs allowed to use hwaccel separated by ',', or all, with '-' before a name to exclude it (default all)", "codecs"},
     {"hwaccel-max-size", OPT_TYPE_INT, 0, {&hwaccel_max_size}, "the maximum size at which hwaccel is tried (0 to query the hardware or a negative for no limit)", "pixels"},
