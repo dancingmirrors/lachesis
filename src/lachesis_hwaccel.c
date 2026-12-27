@@ -24,6 +24,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if defined(__linux__) && !defined(__GLIBC__) && !defined(__ANDROID__)
+#define LACHESIS_HAVE_MUSL
+#include <dlfcn.h>
+#include <pthread.h>
+#include <unistd.h>
+#endif
+
 #include <libavcodec/avcodec.h>
 #include <libavutil/avstring.h>
 #include <libavutil/avutil.h>
@@ -1122,3 +1129,24 @@ enum AVPixelFormat hwaccel_get_format(AVCodecContext *avctx,
 
     return choice;
 }
+
+#ifdef LACHESIS_HAVE_MUSL
+int pthread_mutex_destroy(pthread_mutex_t *mutex) {
+    int type = mutex->__u.__i[0];
+
+    if ((type & 15) && (mutex->__u.__vi[1] & 0x3fffffff) == gettid()) {
+        log_verbose("Unlocking a mutex that was destroyed while held.\n");
+        mutex->__u.__i[5] = 0;
+        pthread_mutex_unlock(mutex);
+    }
+    if (type > 128) {
+        int (*destroy)(pthread_mutex_t *) =
+            (int (*)(pthread_mutex_t *))dlsym(RTLD_NEXT, "pthread_mutex_destroy");
+
+        return destroy ? destroy(mutex) : 0;
+    }
+
+    return 0;
+}
+
+#endif // LACHESIS_HAVE_MUSL
