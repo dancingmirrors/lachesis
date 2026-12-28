@@ -911,7 +911,6 @@ static const AVInputFormat *guess_archive_entry_format(const char *entry_name) {
         {"png", "png_pipe"},
         {"bmp", "bmp_pipe"},
         {"gif", "gif"},
-        {"webp", "webp_pipe"},
         {"tiff", "tiff_pipe"},
         {"tif", "tiff_pipe"},
         {"tga", "tga_pipe"},

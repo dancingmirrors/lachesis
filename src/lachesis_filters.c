@@ -172,6 +172,9 @@ int configure_video_filters(AVFilterGraph *graph, VideoState *is, const char *vf
 #if LIBAVFILTER_VERSION_INT >= AV_VERSION_INT(11, 8, 100)
     par->alpha_mode = frame->alpha_mode;
 #endif
+#if LIBAVFILTER_VERSION_INT >= AV_VERSION_INT(12, 5, 100)
+    par->chroma_location = frame->chroma_location;
+#endif
     par->frame_rate = fr;
     par->hw_frames_ctx = frame->hw_frames_ctx;
     ret = av_buffersrc_parameters_set(filt_src, par);

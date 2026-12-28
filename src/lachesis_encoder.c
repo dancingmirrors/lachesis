@@ -691,6 +691,9 @@ static int open_turn(const AVFrame *frame) {
     par->sample_aspect_ratio = frame->sample_aspect_ratio;
     par->color_space = frame->colorspace;
     par->color_range = frame->color_range;
+#if LIBAVFILTER_VERSION_INT >= AV_VERSION_INT(12, 5, 100)
+    par->chroma_location = frame->chroma_location;
+#endif
     if ((ret = av_buffersrc_parameters_set(src, par)) < 0 ||
         (ret = avfilter_init_dict(src, NULL)) < 0 ||
         (ret = avfilter_init_dict(sink, NULL)) < 0 ||
