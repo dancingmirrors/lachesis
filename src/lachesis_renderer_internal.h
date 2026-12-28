@@ -245,6 +245,7 @@ typedef struct RendererContext {
     VkSurfaceKHR vk_surface;
 
     AVBufferRef *hw_frame_ref;
+    const AVHWDeviceContext *hw_frame_cuda;
     enum AVPixelFormat *transfer_formats;
     AVHWFramesConstraints *constraints;
     char device_request[256];

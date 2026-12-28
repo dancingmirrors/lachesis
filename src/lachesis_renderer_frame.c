@@ -55,6 +55,8 @@ static int create_hw_frame(Renderer *renderer, AVFrame *frame) {
     RendererContext *ctx = (RendererContext *)renderer;
     AVHWFramesContext *src_hw_frame = (AVHWFramesContext *)
                                           frame->hw_frames_ctx->data;
+    const AVHWDeviceContext *cuda =
+        frame->format == AV_PIX_FMT_CUDA ? src_hw_frame->device_ctx : NULL;
     AVHWFramesContext *hw_frame;
     AVVulkanFramesContext *vk_frame_ctx;
     int ret;
@@ -62,9 +64,11 @@ static int create_hw_frame(Renderer *renderer, AVFrame *frame) {
     if (ctx->hw_frame_ref) {
         hw_frame = (AVHWFramesContext *)ctx->hw_frame_ref->data;
 
+        // https://code.ffmpeg.org/FFmpeg/FFmpeg/issues/25052
         if (hw_frame->width == frame->width &&
             hw_frame->height == frame->height &&
-            hw_frame->sw_format == src_hw_frame->sw_format) {
+            hw_frame->sw_format == src_hw_frame->sw_format &&
+            (!cuda || cuda == ctx->hw_frame_cuda)) {
             return 0;
         }
 
@@ -114,6 +118,7 @@ static int create_hw_frame(Renderer *renderer, AVFrame *frame) {
     hw_frame->sw_format = src_hw_frame->sw_format;
     hw_frame->width = frame->width;
     hw_frame->height = frame->height;
+    ctx->hw_frame_cuda = cuda;
 
     if (frame->format == AV_PIX_FMT_CUDA ||
         frame->format == AV_PIX_FMT_VAAPI) {
