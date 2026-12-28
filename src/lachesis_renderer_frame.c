@@ -437,6 +437,25 @@ static bool map_avframe_without_callbacks(RendererContext *ctx,
 }
 #endif
 
+#if LACHESIS_HAVE_VULKAN
+// https://github.com/haasn/libplacebo/issues/349
+static void fix_bit_shift(const AVFrame *frame, struct pl_frame *out) {
+    const AVHWFramesContext *frames;
+    const AVVulkanFramesContext *vk_frames;
+
+    if (frame->format != AV_PIX_FMT_VULKAN || out->repr.bits.bit_shift) {
+        return;
+    }
+    frames = (const AVHWFramesContext *)frame->hw_frames_ctx->data;
+    vk_frames = frames->hwctx;
+    if (vk_frames->format[0] == VK_FORMAT_R16_UNORM) {
+        const AVPixFmtDescriptor *desc = av_pix_fmt_desc_get(frames->sw_format);
+
+        out->repr.bits.bit_shift = desc->comp[0].shift;
+    }
+}
+#endif
+
 static bool map_avframe(RendererContext *ctx, const AVFrame *frame,
                         pl_tex *tex, struct pl_frame *out) {
 #if PL_API_VER <= 360
@@ -455,8 +474,15 @@ static bool map_avframe(RendererContext *ctx, const AVFrame *frame,
     }
 #endif
 
-    return pl_map_avframe_ex(ctx->gpu, out,
-                             pl_avframe_params(.frame = frame, .tex = tex));
+    if (!pl_map_avframe_ex(ctx->gpu, out,
+                           pl_avframe_params(.frame = frame, .tex = tex))) {
+        return false;
+    }
+#if LACHESIS_HAVE_VULKAN
+    fix_bit_shift(frame, out);
+#endif
+
+    return true;
 }
 
 bool download_avframe(RendererContext *ctx, const struct pl_frame *frame,
