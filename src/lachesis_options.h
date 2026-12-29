@@ -147,6 +147,10 @@ extern int opt_cache_size_mb;
 extern const char *audio_codec_name;
 extern const char *subtitle_codec_name;
 extern const char *video_codec_name;
+
+// 0 for auto, or negative if -threads was not given.
+extern int decoder_threads;
+
 extern const char **vfilters_list;
 extern int nb_vfilters;
 extern char *afilters_opt;

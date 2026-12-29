@@ -791,24 +791,32 @@ static const char *vulkan_corrupts(const AVCodecContext *avctx) {
     return NULL;
 }
 
-static int hwaccel_is_cuda(const AVCodecContext *avctx) {
+static int hwaccel_is(const AVCodecContext *avctx, enum AVHWDeviceType type) {
     const AVHWDeviceContext *dev =
         (const AVHWDeviceContext *)avctx->hw_device_ctx->data;
 
-    return dev->type == AV_HWDEVICE_TYPE_CUDA;
+    return dev->type == type;
 }
 
 int hwaccel_extra_frames(const AVCodecContext *avctx) {
-    return hwaccel_is_cuda(avctx) ? 0 : 6;
+    return hwaccel_is(avctx, AV_HWDEVICE_TYPE_CUDA) ? 0 : 6;
 }
 
-const char *hwaccel_threads(const AVCodecContext *avctx) {
+int hwaccel_threads(const AVCodecContext *avctx, int wanted) {
 #if LIBAVCODEC_VERSION_INT < AV_VERSION_INT(62, 11, 100)
-    (void)avctx;
+    if (wanted >= 0 && wanted != 1 && hwaccel_is(avctx, AV_HWDEVICE_TYPE_VULKAN)) {
+        log_warn("Ignoring -threads because Vulkan decoding is not thread safe "
+                 "with this version of FFmpeg.\n");
+        return 1;
+    }
 
-    return "1";
+    return wanted >= 0 ? wanted : 1;
 #else
-    return hwaccel_is_cuda(avctx) ? "4" : "auto";
+    if (wanted >= 0) {
+        return wanted;
+    }
+
+    return hwaccel_is(avctx, AV_HWDEVICE_TYPE_CUDA) ? 4 : 0;
 #endif
 }
 

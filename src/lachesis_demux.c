@@ -160,6 +160,7 @@ static int component_open(VideoState *is, int stream_index) {
     int spdif = 0;
     int hwaccel_probe = 0;
     int retry_in_software = 0;
+    int threads = decoder_threads;
     int ret = 0;
 
     if (stream_index < 0 || stream_index >= (int)ic->nb_streams) {
@@ -284,10 +285,10 @@ static int component_open(VideoState *is, int stream_index) {
             avctx->get_format = hwaccel_get_format;
         }
         avctx->extra_hw_frames = hwaccel_extra_frames(avctx);
-        av_dict_set(&opts, "threads", hwaccel_threads(avctx), 0);
-    } else {
-        av_dict_set(&opts, "threads", "auto", 0);
+        threads = hwaccel_threads(avctx, threads);
     }
+
+    av_dict_set_int(&opts, "threads", FFMAX(threads, 0), 0);
 
     av_dict_set(&opts, "flags", "+copy_opaque", AV_DICT_MULTIKEY);
 

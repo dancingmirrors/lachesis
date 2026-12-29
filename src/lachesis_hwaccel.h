@@ -55,7 +55,7 @@ enum AVPixelFormat hwaccel_get_format(AVCodecContext *avctx,
                                       const enum AVPixelFormat *fmt);
 
 int hwaccel_extra_frames(const AVCodecContext *avctx);
-const char *hwaccel_threads(const AVCodecContext *avctx);
+int hwaccel_threads(const AVCodecContext *avctx, int wanted);
 
 int hwaccel_skips_flush(const AVCodecContext *avctx);
 

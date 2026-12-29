@@ -99,6 +99,7 @@ int opt_cache_size_mb = -1;
 const char *audio_codec_name;
 const char *subtitle_codec_name;
 const char *video_codec_name;
+int decoder_threads = -1;
 const char **vfilters_list = NULL;
 int nb_vfilters = 0;
 char *afilters_opt = NULL;
@@ -516,6 +517,23 @@ static int opt_scodec(void *optctx av_unused, const char *opt, const char *arg) 
     return opt_decoder(&subtitle_codec_name, AVMEDIA_TYPE_SUBTITLE, opt, arg);
 }
 
+static int opt_threads(void *optctx av_unused, const char *opt, const char *arg) {
+    double count;
+    int ret;
+
+    if (!strcmp(arg, "auto")) {
+        decoder_threads = 0;
+        return 0;
+    }
+    ret = parse_number(opt, arg, OPT_TYPE_INT64, 0, INT_MAX, &count);
+    if (ret < 0) {
+        return ret;
+    }
+    decoder_threads = (int)count;
+
+    return 0;
+}
+
 int parse_video_background(const char *value, uint8_t rgba[4]) {
     if (!strcmp(value, "none")) {
         return VIDEO_BACKGROUND_NONE;
@@ -849,6 +867,7 @@ const OptionDef options[] = {
     {"scodec", OPT_TYPE_FUNC, OPT_FUNC_ARG, {.func_arg = opt_scodec}, "force a subtitle decoder", "decoder_name"},
     {"sub-offset", OPT_TYPE_TIME, 0, {&sub_offset}, "shift an external subtitle by this many seconds (0 keeps its own timestamps)", "seconds"},
     {"vcodec", OPT_TYPE_FUNC, OPT_FUNC_ARG, {.func_arg = opt_vcodec}, "force a video decoder", "decoder_name"},
+    {"threads", OPT_TYPE_FUNC, OPT_FUNC_ARG, {.func_arg = opt_threads}, "set the number of decoding threads (0 or auto to detect, default auto unless hwaccel needs fewer)", "count"},
     {"no-autorotate", OPT_TYPE_BOOL, 0, {&disable_autorotate}, "disable automatic rotation"},
     {"rotate", OPT_TYPE_FUNC, OPT_FUNC_ARG, {.func_arg = opt_rotate}, "rotate clockwise by multiples of 90 degrees", "degrees"},
     {"aspect", OPT_TYPE_FUNC, OPT_FUNC_ARG, {.func_arg = opt_aspect}, "override the video aspect ratio", "ratio"},
