@@ -47,14 +47,15 @@ int hwaccel_method_takes_node(const char *name);
 const char *hwaccel_node_method(void);
 int hwaccel_works_on_node(const char *path);
 
-#define HWACCEL_EXTRA_FRAMES 6
-
 int hwaccel_open_device(AVBufferRef **device_ctx, const AVCodec **codec,
                         const AVCodecContext *avctx, AVRational frame_rate,
                         int still_image);
 
 enum AVPixelFormat hwaccel_get_format(AVCodecContext *avctx,
                                       const enum AVPixelFormat *fmt);
+
+int hwaccel_extra_frames(const AVCodecContext *avctx);
+const char *hwaccel_threads(const AVCodecContext *avctx);
 
 int hwaccel_skips_flush(const AVCodecContext *avctx);
 

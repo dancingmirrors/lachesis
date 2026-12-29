@@ -791,6 +791,27 @@ static const char *vulkan_corrupts(const AVCodecContext *avctx) {
     return NULL;
 }
 
+static int hwaccel_is_cuda(const AVCodecContext *avctx) {
+    const AVHWDeviceContext *dev =
+        (const AVHWDeviceContext *)avctx->hw_device_ctx->data;
+
+    return dev->type == AV_HWDEVICE_TYPE_CUDA;
+}
+
+int hwaccel_extra_frames(const AVCodecContext *avctx) {
+    return hwaccel_is_cuda(avctx) ? 0 : 6;
+}
+
+const char *hwaccel_threads(const AVCodecContext *avctx) {
+#if LIBAVCODEC_VERSION_INT < AV_VERSION_INT(62, 11, 100)
+    (void)avctx;
+
+    return "1";
+#else
+    return hwaccel_is_cuda(avctx) ? "4" : "auto";
+#endif
+}
+
 int hwaccel_skips_flush(const AVCodecContext *avctx) {
     const AVHWDeviceContext *dev;
     const char *driver;

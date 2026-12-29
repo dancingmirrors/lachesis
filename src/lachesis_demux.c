@@ -283,12 +283,8 @@ static int component_open(VideoState *is, int stream_index) {
         if (renderer_can_refine_hw_frames(renderer)) {
             avctx->get_format = hwaccel_get_format;
         }
-        avctx->extra_hw_frames = HWACCEL_EXTRA_FRAMES;
-#if LIBAVCODEC_VERSION_INT < AV_VERSION_INT(62, 11, 100)
-        av_dict_set(&opts, "threads", "1", 0);
-#else
-        av_dict_set(&opts, "threads", "auto", 0);
-#endif
+        avctx->extra_hw_frames = hwaccel_extra_frames(avctx);
+        av_dict_set(&opts, "threads", hwaccel_threads(avctx), 0);
     } else {
         av_dict_set(&opts, "threads", "auto", 0);
     }
